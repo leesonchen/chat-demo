@@ -41,6 +41,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle state) {
         registerPlugin(NativeFilesPlugin.class);
         registerPlugin(NativeWechatPlugin.class);
+        registerPlugin(NativeTypographyPlugin.class);
         super.onCreate(state);
     }
 
@@ -48,6 +49,8 @@ public class MainActivity extends BridgeActivity {
     protected void load() {
         super.load();
         WebView webView = bridge.getWebView();
+        // Chat font scaling is applied in CSS from the system or manual setting.
+        webView.getSettings().setTextZoom(100);
         webView.getSettings().setAllowFileAccess(false);
         webView.getSettings().setSupportMultipleWindows(false);
         webView.setWebChromeClient(new BridgeWebChromeClient(bridge) {

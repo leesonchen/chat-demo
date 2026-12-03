@@ -1,4 +1,6 @@
 :root {
+  --chat-font-unit: 0.0625rem;
+  --chat-font-size: calc(16 * var(--chat-font-unit));
   --message-list-max-width: 840px;
   --message-list-padding-horizontal: 44px;
 }

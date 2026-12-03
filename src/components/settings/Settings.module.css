@@ -104,6 +104,27 @@
   line-height: 22px;
 }
 
+.fontSizeButton {
+  justify-content: space-between;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover .fontSizeValue,
+  &:focus-visible .fontSizeValue {
+    color: var(--dsw-alias-brand-text);
+  }
+}
+
+.fontSizeValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dsw-alias-label-secondary);
+}
+
 .uploadButton {
   padding: 0 13px;
 }

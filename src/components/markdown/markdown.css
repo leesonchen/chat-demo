@@ -110,7 +110,6 @@
   margin-top: 6px;
 }
 .ds-markdown li::marker {
-  line-height: 28px;
   color: var(--dsw-alias-label-secondary);
 }
 
@@ -211,12 +210,6 @@
       font: inherit;
       font-family: var(--ds-font-family-code);
     }
-  }
-}
-
-.ds-markdown {
-  table code {
-    font-size: 13px;
   }
 }
 
@@ -376,5 +369,5 @@
   min-height: 160px;
   padding: 16px;
   color: var(--dsw-alias-label-secondary);
-  font-size: 14px;
+  font-size: calc(14 * var(--chat-font-unit));
 }

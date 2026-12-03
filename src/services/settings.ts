@@ -7,11 +7,21 @@ export type Locale = 'zh-CN' | 'en-US'
 /** 主题偏好；默认跟随系统 */
 export type ThemePreference = 'light' | 'dark' | 'system'
 
-/** 本机设置，存 localStorage：API Key、语言、主题、位置、朗读音色、深度思考与智能搜索开关、侧边栏收起状态 */
+export const chatFontSizes = [80, 90, 100, 110, 120, 135, 150] as const
+
+type ChatFontSize = {
+  followSystem: boolean
+  percent: (typeof chatFontSizes)[number]
+}
+
+const defaultChatFontSize: ChatFontSize = { followSystem: true, percent: 100 }
+
+/** 本机设置，存 localStorage。 */
 type Settings = {
   apiKey: string | null
   locale: Locale
   themePreference: ThemePreference
+  chatFontSize: ChatFontSize
   location: UserLocation | null
   ttsVoice: TtsVoice
   thinking: boolean
@@ -24,6 +34,7 @@ const KEYS = {
   locale: 'chat-demo:locale',
   location: 'chat-demo:location',
   themePreference: 'chat-demo:theme-preference',
+  chatFontSize: 'chat-demo:chat-font-size',
   ttsVoice: 'chat-demo:tts-voice',
   thinking: 'chat-demo:thinking',
   search: 'chat-demo:search',
@@ -84,6 +95,19 @@ const initialThemePreference = (): ThemePreference => {
   return saved === 'light' || saved === 'dark' ? saved : 'system'
 }
 
+const initialChatFontSize = (): ChatFontSize => {
+  try {
+    const saved = JSON.parse(read(KEYS.chatFontSize) ?? 'null')
+    const percent = chatFontSizes.find((size) => size === saved?.percent)
+    if (percent !== undefined && typeof saved.followSystem === 'boolean') {
+      return { followSystem: saved.followSystem, percent }
+    }
+  } catch {
+    // 旧版本或无效数据使用默认设置
+  }
+  return defaultChatFontSize
+}
+
 /** 未保存过时使用服务端默认音色 stella（海星） */
 const initialTtsVoice = (): TtsVoice => (read(KEYS.ttsVoice) === 'tide' ? 'tide' : 'stella')
 
@@ -92,6 +116,7 @@ export const useSettings = create<Settings>(() => ({
   locale: initialLocale(),
   location: initialLocation(),
   themePreference: initialThemePreference(),
+  chatFontSize: initialChatFontSize(),
   ttsVoice: initialTtsVoice(),
   thinking: read(KEYS.thinking) === 'true',
   search: read(KEYS.search) === 'true',
@@ -112,6 +137,11 @@ export const setLocation = (value: UserLocation | null) => {
 export const setThemePreference = (themePreference: ThemePreference) => {
   write(KEYS.themePreference, themePreference)
   useSettings.setState({ themePreference })
+}
+
+export const setChatFontSize = (chatFontSize: ChatFontSize) => {
+  write(KEYS.chatFontSize, JSON.stringify(chatFontSize))
+  useSettings.setState({ chatFontSize })
 }
 
 export const setTtsVoice = (ttsVoice: TtsVoice) => {

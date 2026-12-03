@@ -9,6 +9,8 @@ declare const styles: {
   readonly "row": string;
   readonly "text": string;
   readonly "label": string;
+  readonly "fontSizeButton": string;
+  readonly "fontSizeValue": string;
   readonly "uploadButton": string;
   readonly "importing": string;
   readonly "importProgress": string;

@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { App as NativeApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { App } from './app/App.js'
+import { setupChatFontSize } from './app/chatFontSize.js'
 import { setupTheme } from './app/theme.js'
 import { closeSearchPanel, useSearchPanel } from './components/search/searchPanelState.js'
 import { closeMobileSider, useMobileSider } from './components/sider/mobileSiderState.js'
@@ -11,6 +12,7 @@ import './app/global.css'
 
 ensureKatex()
 setupTheme()
+setupChatFontSize()
 
 if (Capacitor.getPlatform() === 'android') {
   void NativeApp.addListener('backButton', () => {

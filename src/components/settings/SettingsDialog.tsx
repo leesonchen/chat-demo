@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
+  IconChevronRightOutline14,
   IconDarkOutline16,
   IconDataOutline16,
   IconDownloadOutline16,
@@ -44,11 +45,12 @@ import { exportHistoryToServer, prepareCloudBackup, type BackupDownloadProgress 
 import { formatSize } from '../../services/attachments.js'
 import { transferAndroidFile, usesAndroidFiles } from '../../services/androidFiles.js'
 import { ApiKeyConfirm, ApiKeyField, useApiKeyEditor } from './ApiKeyField.js'
+import { FontSizeDialog } from './FontSizeDialog.js'
 import { closeSettings, useSettingsDialog, type SettingsSection } from './settingsDialogState.js'
 import styles from './Settings.module.css'
 
 /**
- * 设置弹窗：分「通用设置」（主题、语言、朗读音色、位置）与「数据管理」（API Key、导入、导出、删除）。
+ * 设置弹窗分为通用设置与数据管理。
  * 桌面端为居中弹窗、左侧导航；移动端为底部弹层、导航横排在内容上方
  */
 export const SettingsDialog = () => {
@@ -75,11 +77,26 @@ const SettingsContent = ({
   const isMobile = useIsMobile()
   // 打开时按调用方指定的分组选中，之后在弹窗内切换
   const [section, setSection] = useState(() => useSettingsDialog.getState().section)
+  const [fontSizeOpen, setFontSizeOpen] = useState(false)
+  const fontSizeButton = useRef<HTMLButtonElement>(null)
+  const chatFontSize = useSettings((state) => state.chatFontSize)
   // 切换分组不丢失正在输入的 API Key
   const apiKeyEditor = useApiKeyEditor()
   const historyDelete = useHistoryDelete()
   const replacingHistory = useChatStore((state) => state.importingHistory)
   const historyBusy = historyImport.busy || historyDelete.busy || replacingHistory
+
+  if (fontSizeOpen) {
+    return (
+      <FontSizeDialog
+        onClose={() => {
+          setFontSizeOpen(false)
+          requestAnimationFrame(() => fontSizeButton.current?.focus())
+        }}
+      />
+    )
+  }
+
   return (
     <>
       <Modal
@@ -119,6 +136,23 @@ const SettingsContent = ({
             <>
               <ThemeSetting />
               <LocaleSetting />
+              <button
+                ref={fontSizeButton}
+                type="button"
+                className={clsx(styles.cell, styles.row, styles.fontSizeButton)}
+                aria-haspopup="dialog"
+                onClick={() => setFontSizeOpen(true)}
+              >
+                <span>{t('settingsFontSize')}</span>
+                <span className={styles.fontSizeValue}>
+                  {chatFontSize.followSystem
+                    ? t('settingsFontSizeSystem')
+                    : chatFontSize.percent === 100
+                      ? t('settingsFontSizeStandard')
+                      : `${chatFontSize.percent}%`}
+                  <IconChevronRightOutline14 />
+                </span>
+              </button>
               <TtsVoiceSetting />
               <LocationSetting />
             </>
